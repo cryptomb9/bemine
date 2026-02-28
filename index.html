@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Question For You 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --pink: #ff6b9d;
+    --rose: #ff4081;
+    --deep: #c2185b;
+    --blush: #fce4ec;
+    --cream: #fff8f9;
+    --gold: #f9a825;
+  }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a0010 0%, #3d0020 40%, #1a0010 100%);
+    font-family: 'Playfair Display', serif;
+    overflow: hidden;
+    cursor: default;
+    position: relative;
+  }
+
+  /* Floating hearts background */
+  .hearts-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .heart-particle {
+    position: absolute;
+    font-size: 1.2rem;
+    opacity: 0;
+    animation: floatUp var(--dur) ease-in infinite;
+    animation-delay: var(--delay);
+    left: var(--x);
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(110vh) rotate(0deg) scale(0.5); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-10vh) rotate(360deg) scale(1); opacity: 0; }
+  }
+
+  /* Main card */
+  .card {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .emoji-crown {
+    font-size: 3.5rem;
+    animation: pulse 2s ease-in-out infinite;
+    margin-bottom: 0.5rem;
+    filter: drop-shadow(0 0 20px rgba(255, 107, 157, 0.8));
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+
+  .question-box {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 107, 157, 0.3);
+    backdrop-filter: blur(20px);
+    border-radius: 2rem;
+    padding: 3rem 2.5rem;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 0 60px rgba(255, 64, 129, 0.2), 0 0 120px rgba(255, 64, 129, 0.08);
+    animation: cardGlow 3s ease-in-out infinite alternate;
+  }
+
+  @keyframes cardGlow {
+    from { box-shadow: 0 0 60px rgba(255, 64, 129, 0.2), 0 0 120px rgba(255, 64, 129, 0.08); }
+    to { box-shadow: 0 0 80px rgba(255, 64, 129, 0.35), 0 0 150px rgba(255, 64, 129, 0.15); }
+  }
+
+  .subtitle {
+    font-family: 'Dancing Script', cursive;
+    color: var(--pink);
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+    opacity: 0.85;
+  }
+
+  h1 {
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+    color: #fff;
+    font-style: italic;
+    line-height: 1.4;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 30px rgba(255, 107, 157, 0.5);
+  }
+
+  .hearts-row {
+    font-size: 1.5rem;
+    margin: 1rem 0 2rem;
+    animation: heartsWave 2s ease-in-out infinite;
+  }
+
+  @keyframes heartsWave {
+    0%, 100% { letter-spacing: 0.3em; }
+    50% { letter-spacing: 0.6em; }
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 0.9rem 2.5rem;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .btn-yes {
+    background: linear-gradient(135deg, var(--rose), var(--deep));
+    color: white;
+    box-shadow: 0 8px 25px rgba(255, 64, 129, 0.5);
+  }
+
+  .btn-yes:hover {
+    transform: scale(1.08);
+    box-shadow: 0 12px 35px rgba(255, 64, 129, 0.7);
+  }
+
+  .btn-no {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.7);
+    border: 1px solid rgba(255,255,255,0.2);
+    position: static;
+    z-index: 100;
+    transition: none;
+  }
+
+  .btn-no.escaped {
+    position: fixed;
+  }
+
+  .btn-no.surrendered {
+    position: static;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .btn-no.surrendered:hover {
+    transform: scale(1.05);
+  }
+
+  /* Message overlay */
+  .message-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: radial-gradient(circle, rgba(60,0,30,0.97) 0%, rgba(20,0,15,1) 100%);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .message-overlay.show { display: flex; }
+
+  .message-overlay .big-emoji {
+    font-size: 5rem;
+    animation: bigPulse 1s ease-in-out infinite;
+    margin-bottom: 1.5rem;
+  }
+
+  @keyframes bigPulse {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(255,107,157,0.6)); }
+    50% { transform: scale(1.2); filter: drop-shadow(0 0 40px rgba(255,107,157,1)); }
+  }
+
+  .message-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(3rem, 12vw, 6rem);
+    background: linear-gradient(135deg, #ff6b9d, #fff, #ff6b9d);
+    background-size: 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 2s linear infinite;
+    letter-spacing: 0.05em;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  .message-sub {
+    color: rgba(255,255,255,0.6);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    margin-top: 1rem;
+  }
+
+  /* Confetti / explosion hearts */
+  .explode-heart {
+    position: fixed;
+    font-size: 2rem;
+    pointer-events: none;
+    z-index: 300;
+    animation: explodeOut var(--dur) ease-out forwards;
+  }
+
+  @keyframes explodeOut {
+    0% { transform: translate(0,0) scale(0); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(1.5); opacity: 0; }
+  }
+
+  /* hint text */
+  .hint {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.25);
+    font-style: italic;
+    margin-top: 1.2rem;
+    font-family: 'Playfair Display', serif;
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating hearts background -->
+<div class="hearts-bg" id="heartsBg"></div>
+
+<!-- Main content -->
+<div class="card">
+  <div class="emoji-crown">👑</div>
+  <div class="question-box">
+    <div class="subtitle">a little something for you...</div>
+    <h1>Will you be<br>my Girlfriend? 🌹</h1>
+    <div class="hearts-row">💕 💗 💖</div>
+    <div class="btn-group">
+      <button class="btn btn-yes" onclick="clickYes()">Yes 💍</button>
+      <button class="btn btn-no" id="noBtn" onclick="clickNo()">No 🙈</button>
+    </div>
+    <div class="hint" id="hint"></div>
+  </div>
+</div>
+
+<!-- Message overlays -->
+<div class="message-overlay" id="santayMsg">
+  <div class="big-emoji">💖</div>
+  <div class="message-text">SANTAY</div>
+  <div class="message-sub">you just made me the happiest person alive 💕</div>
+</div>
+
+<div class="message-overlay" id="santanMsg">
+  <div class="big-emoji">😂</div>
+  <div class="message-text">SANTAN</div>
+  <div class="message-sub">okay fine... but i'm not giving up on you 💪🏾❤️</div>
+</div>
+
+<script>
+  // --- Floating hearts background ---
+  const heartsBg = document.getElementById('heartsBg');
+  const emojis = ['💕','💗','💖','💝','🌹','💫','✨','💞','🌸','💓'];
+  for (let i = 0; i < 25; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart-particle';
+    h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    h.style.setProperty('--dur', (6 + Math.random() * 10) + 's');
+    h.style.setProperty('--delay', (Math.random() * 10) + 's');
+    h.style.setProperty('--x', (Math.random() * 100) + 'vw');
+    heartsBg.appendChild(h);
+  }
+
+  // --- No button logic ---
+  const noBtn = document.getElementById('noBtn');
+  const hint = document.getElementById('hint');
+  let noCount = 0;
+  const MAX_ESCAPES = 6;
+
+  function moveNoBtn() {
+    // Make it fixed/floating first
+    if (!noBtn.classList.contains('escaped')) {
+      noBtn.classList.add('escaped');
+    }
+    const margin = 20;
+    const w = window.innerWidth - noBtn.offsetWidth - margin * 2;
+    const h = window.innerHeight - noBtn.offsetHeight - margin * 2;
+    const x = margin + Math.random() * w;
+    const y = margin + Math.random() * h;
+    noBtn.style.left = x + 'px';
+    noBtn.style.top = y + 'px';
+  }
+
+  // On hover (desktop) — move before they can click
+  noBtn.addEventListener('mouseover', () => {
+    if (!noBtn.classList.contains('surrendered')) {
+      moveNoBtn();
+    }
+  });
+
+  function clickNo() {
+    if (noBtn.classList.contains('surrendered')) {
+      spawnHearts('😭', '#3d0020');
+      document.getElementById('santanMsg').classList.add('show');
+      setTimeout(() => {
+        window.open('https://wa.me/2347070373338?text=SANTAN', '_blank');
+      }, 1000);
+      return;
+    }
+    noCount++;
+    moveNoBtn();
+
+    const hints = [
+      "haha nope 😂",
+      "you sure about that? 🤔",
+      "try again lol 😆",
+      "come ooon 🥺",
+      "last chance...?? 👀",
+      "okay fine, i'll let you 😢"
+    ];
+    hint.textContent = hints[Math.min(noCount - 1, hints.length - 1)];
+
+    if (noCount >= MAX_ESCAPES) {
+      noBtn.classList.remove('escaped');
+      noBtn.classList.add('surrendered');
+      noBtn.style.left = '';
+      noBtn.style.top = '';
+      hint.textContent = "okay okay, you can click it now 😔";
+    }
+  }
+
+  function clickYes() {
+    spawnHearts('💖', 'white');
+    document.getElementById('santayMsg').classList.add('show');
+    setTimeout(() => {
+      window.open('https://wa.me/2347070373338?text=SANTAY', '_blank');
+    }, 1000);
+  }
+
+  function spawnHearts(emoji, color) {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    for (let i = 0; i < 20; i++) {
+      const el = document.createElement('div');
+      el.className = 'explode-heart';
+      el.textContent = emoji;
+      el.style.left = cx + 'px';
+      el.style.top = cy + 'px';
+      const angle = Math.random() * 360;
+      const dist = 100 + Math.random() * 250;
+      el.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+      el.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+      el.style.setProperty('--dur', (0.6 + Math.random() * 0.8) + 's');
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1500);
+    }
+  }
+
+  // Click overlay to dismiss (optional replay)
+  document.getElementById('santayMsg').addEventListener('click', function() {
+    // just stays — it's final!
+  });
+  document.getElementById('santanMsg').addEventListener('click', function() {
+    this.classList.remove('show');
+  });
+</script>
+</body>
+</html>
